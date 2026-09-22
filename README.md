@@ -1,4 +1,4 @@
-# 🚀 NASA APOD ETL Pipeline
+# NASA APOD ETL Pipeline
 
 An automated, containerized ETL pipeline that pulls NASA's **Astronomy Picture of the Day (APOD)** every day, transforms it, and loads it into a PostgreSQL database — orchestrated end-to-end with **Apache Airflow** on the **Astro CLI**.
 
@@ -9,7 +9,7 @@ An automated, containerized ETL pipeline that pulls NASA's **Astronomy Picture o
 
 ---
 
-## 📌 Overview
+## Overview
 
 This project implements a small, production-style ELT/ETL workflow:
 
@@ -19,13 +19,13 @@ This project implements a small, production-style ELT/ETL workflow:
 
 The whole thing runs as a single Airflow DAG (`project1_nasa`) on a daily schedule, packaged with Docker so the entire stack — Airflow, its metadata database, and the pipeline's destination database — can be spun up with one command.
 
-## 🏗️ Architecture
+## Architecture
 
 ![ETL Pipeline Architecture](Outputs/ETL%20Pipeline%20Architecture.png)
 
 **Flow:** `NASA APOD API → Airflow (create_table → extract_apod → transform_apod_data → load_data_to_postgres) → PostgreSQL`
 
-## ⚙️ Tech Stack
+## Tech Stack
 
 | Layer | Tool |
 |---|---|
@@ -36,7 +36,7 @@ The whole thing runs as a single Airflow DAG (`project1_nasa`) on a daily schedu
 | Containerization | Docker & Docker Compose |
 | Data source | NASA APOD REST API |
 
-## 📂 Project Structure
+## Project Structure
 
 ```
 Project1/
@@ -59,7 +59,7 @@ Project1/
 └── .gitignore
 ```
 
-## 🔄 How the Pipeline Works
+## How the Pipeline Works
 
 The DAG lives in [`dags/etl.py`](dags/etl.py) and defines four tasks wired into a straight-line dependency chain:
 
@@ -78,7 +78,7 @@ Because the tasks use Airflow's **TaskFlow API** (`@task`), the return value of 
 
 **Schedule:** `@daily` — one run per day, `catchup=False` so no backfilling of historical dates on first deploy.
 
-## 🗄️ Database Schema
+## Database Schema
 
 `apod_data` (created automatically by the `create_table` task):
 
@@ -91,7 +91,7 @@ Because the tasks use Airflow's **TaskFlow API** (`@task`), the return value of 
 | `date` | `DATE` | APOD date |
 | `media_type` | `VARCHAR(50)` | `image` or `video` |
 
-## 🚀 Getting Started
+## Getting Started
 
 ### Prerequisites
 
@@ -138,7 +138,7 @@ astro dev stop
 docker-compose down
 ```
 
-## 🖼️ Pipeline in Action
+## Pipeline in Action
 
 **A successful DAG run**, all four tasks green:
 
@@ -148,7 +148,7 @@ docker-compose down
 
 ![Task Instances](Outputs/Task%20Instances.png)
 
-## ✅ Testing
+## Testing
 
 The project ships with a `pytest` suite (`tests/dags/test_dag_example.py`) that:
 - Validates every DAG in the project imports without errors
@@ -162,7 +162,7 @@ astro dev pytest
 
 > Note: `project1_nasa` currently defines no `tags` and no `default_args.retries`, so the tag/retry checks above will fail until those are added to the DAG — see **Possible Improvements** below.
 
-## 📈 Possible Improvements
+## Possible Improvements
 
 - Add `tags=[...]` and `default_args={"retries": 2, ...}` to `project1_nasa` to satisfy the bundled tests and make failures auto-retry.
 - Add a `UNIQUE` constraint on `apod_data.date` (or an `ON CONFLICT DO NOTHING`/`UPSERT`) so manually re-triggering a run doesn't insert duplicate rows for the same date.
